@@ -11,11 +11,14 @@ phases:
       - aws ecr get-login-password | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
   build:
     commands:
+      - echo "===== [BUILD] Dockerイメージをビルド ====="
       - docker build -t $REPO_URI:$IMAGE_TAG .
   post_build:
     commands:
+      - echo "===== [PUSH] ECRへpush ====="
       - docker push $REPO_URI:$IMAGE_TAG
       # CodeDeploy(ECS Blue/Green) 
+      - echo "===== [DONE] pushしたイメージ：$REPO_URI:$IMAGE_TAG ====="
       - printf '{"ImageURI":"%s"}' $REPO_URI:$IMAGE_TAG > imageDetail.json
 artifacts:
   files:
